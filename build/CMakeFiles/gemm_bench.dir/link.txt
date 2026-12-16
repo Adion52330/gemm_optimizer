@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/gemm_bench.dir/link.d CMakeFiles/gemm_bench.dir/bench/main.cpp.o CMakeFiles/gemm_bench.dir/src/01_naive.cpp.o CMakeFiles/gemm_bench.dir/src/02_reorder.cpp.o -o gemm_bench  /usr/lib64/libopenblas.so

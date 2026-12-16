@@ -1,0 +1,37 @@
+
+# Build artifacts
+build/
+cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Compiled binaries and object files
+*.o
+*.a
+*.so
+*.out
+gemm_bench
+gemm_perf
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary profiling outputs
+perf.data
+perf.data.old
+
+# Temporary files
+*.tmp
+*.log

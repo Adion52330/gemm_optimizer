@@ -1,4 +1,0 @@
-/home/adityaprakashgupta/programming/gemm_optimizer/build/CMakeFiles/gemm_bench.dir
-/home/adityaprakashgupta/programming/gemm_optimizer/build/CMakeFiles/gemm_perf.dir
-/home/adityaprakashgupta/programming/gemm_optimizer/build/CMakeFiles/edit_cache.dir
-/home/adityaprakashgupta/programming/gemm_optimizer/build/CMakeFiles/rebuild_cache.dir
