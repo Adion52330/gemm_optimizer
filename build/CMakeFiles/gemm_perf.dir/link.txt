@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/gemm_perf.dir/link.d CMakeFiles/gemm_perf.dir/bench/perf_main.cpp.o CMakeFiles/gemm_perf.dir/src/01_naive.cpp.o CMakeFiles/gemm_perf.dir/src/02_reorder.cpp.o -o gemm_perf

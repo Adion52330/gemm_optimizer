@@ -1,0 +1,24 @@
+# started on Wed Dec 16 18:18:28 2026
+
+
+ Performance counter stats for './build/gemm_perf naive 1024':
+
+    37,846,251,012      cpu_atom/cycles/u                                                       (0.48%)
+    55,013,963,588      cpu_core/cycles/u                                                       (99.52%)
+    13,897,407,822      cpu_atom/instructions/u                                                 (0.48%)
+    35,735,500,534      cpu_core/instructions/u                                                 (99.52%)
+     4,533,926,782      cpu_atom/cache-references/u                                             (0.48%)
+    10,553,515,586      cpu_core/cache-references/u                                             (99.52%)
+     1,063,676,100      cpu_atom/cache-misses/u                                                 (0.48%)
+         7,801,050      cpu_core/cache-misses/u                                                 (99.52%)
+     3,157,541,896      cpu_atom/L1-dcache-loads/u                                              (0.48%)
+     8,101,958,314      cpu_core/L1-dcache-loads/u                                              (99.52%)
+   <not supported>      cpu_atom/L1-dcache-load-misses/u                                      
+     5,667,707,521      cpu_core/L1-dcache-load-misses/u                                        (99.52%)
+
+      12.827546668 seconds time elapsed
+
+      12.530591000 seconds user
+       0.002927000 seconds sys
+
+

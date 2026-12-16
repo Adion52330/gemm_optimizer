@@ -1,0 +1,24 @@
+# started on Wed Dec 16 18:18:53 2026
+
+
+ Performance counter stats for './build/gemm_perf reorder 1024':
+
+     1,966,902,266      cpu_atom/cycles/u                                                       (4.51%)
+     2,919,596,426      cpu_core/cycles/u                                                       (95.49%)
+     7,156,751,209      cpu_atom/instructions/u                                                 (4.51%)
+    13,421,423,802      cpu_core/instructions/u                                                 (95.49%)
+       162,272,036      cpu_atom/cache-references/u                                             (4.51%)
+       410,493,840      cpu_core/cache-references/u                                             (95.49%)
+         8,704,229      cpu_atom/cache-misses/u                                                 (4.51%)
+         1,150,054      cpu_core/cache-misses/u                                                 (95.49%)
+     1,370,364,086      cpu_atom/L1-dcache-loads/u                                              (4.51%)
+     3,341,578,535      cpu_core/L1-dcache-loads/u                                              (95.49%)
+   <not supported>      cpu_atom/L1-dcache-load-misses/u                                      
+       313,720,748      cpu_core/L1-dcache-load-misses/u                                        (95.49%)
+
+       0.712941148 seconds time elapsed
+
+       0.701500000 seconds user
+       0.007954000 seconds sys
+
+

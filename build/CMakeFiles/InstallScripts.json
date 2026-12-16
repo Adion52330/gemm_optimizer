@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/adityaprakashgupta/programming/gemm_optimizer/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
