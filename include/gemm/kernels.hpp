@@ -17,3 +17,27 @@ void gemm_reorder(
     int N,
     int K
 );
+
+void gemm_blocked(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);
+
+void gemm_packed(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);

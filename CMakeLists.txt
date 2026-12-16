@@ -13,6 +13,8 @@ add_executable(gemm_bench
     bench/main.cpp
     src/01_naive.cpp
     src/02_reorder.cpp
+    src/03_blocked.cpp
+    src/04_packed.cpp
 )
 
 target_include_directories(gemm_bench
@@ -57,6 +59,8 @@ add_executable(gemm_perf
     bench/perf_main.cpp
     src/01_naive.cpp
     src/02_reorder.cpp
+    src/03_blocked.cpp
+    src/04_packed.cpp
 )
 
 target_include_directories(gemm_perf PRIVATE include)

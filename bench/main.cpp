@@ -131,6 +131,8 @@ int main(int argc, char* argv[]) {
 
         gemm::Matrix A(N, N);
         gemm::Matrix B(N, N);
+        gemm::Matrix C_blocked(N, N);
+        gemm::Matrix C_packed(N, N);
 
         gemm::Matrix C_naive(N, N);
         gemm::Matrix C_reorder(N, N);
@@ -161,8 +163,43 @@ int main(int argc, char* argv[]) {
             N, N, N
         );
 
+        gemm_blocked(
+            A.data(),
+            B.data(),
+            C_blocked.data(),
+            N, N, N,
+            64, 64, 64
+        );
+
+        gemm_packed(
+            A.data(),
+            B.data(),
+            C_packed.data(),
+            N, N, N,
+            128, 128, 128
+        );
+
         float naive_error = max_error(C_naive, C_blas);
         float reorder_error = max_error(C_reorder, C_blas);
+        float blocked_error = max_error(C_blocked, C_blas);
+        float packed_error = max_error(C_packed, C_blas);
+
+        bool packed_ok = verify(C_packed, C_blas);
+
+        std::cout << "Packed correctness: "
+                << (packed_ok ? "PASS" : "FAIL")
+                << " | Error: " << packed_error << '\n';
+
+        bool blocked_ok = verify(C_blocked, C_blas);
+
+        std::cout << "Blocked correctness: "
+                << (blocked_ok ? "PASS" : "FAIL")
+                << " | max error: " << blocked_error << '\n';
+
+        if (!blocked_ok) {
+            std::cerr << "Blocked GEMM failed!\n";
+            return 1;
+        }                                                                               
 
         bool naive_ok = verify(C_naive, C_blas);
         bool reorder_ok = verify(C_reorder, C_blas);
@@ -195,11 +232,71 @@ int main(int argc, char* argv[]) {
             );
         });
 
+        double packed_time = benchmark([&]() {
+            gemm_packed(
+                A.data(),
+                B.data(),
+                C_packed.data(),
+                N, N, N,
+                128, 128, 128
+            );
+        });
+
+        double packed_gflops =
+            calculate_gflops(N, N, N, packed_time);
+
+        std::cout << "Packed: "
+                << packed_time << " seconds | "
+                << packed_gflops << " GFLOP/s\n";         
+
         double naive_gflops =
             calculate_gflops(N, N, N, naive_time);
 
         double reorder_gflops =
             calculate_gflops(N, N, N, reorder_time);
+
+                
+        const int tile_sizes[] = {16, 32, 64, 128};
+
+        for (int tile : tile_sizes) {
+
+            double blocked_time = benchmark([&]() {
+                gemm_blocked(
+                    A.data(),
+                    B.data(),
+                    C_blocked.data(),
+                    N, N, N,
+                    tile, tile, tile
+                );
+            });
+
+            double blocked_gflops =
+                calculate_gflops(N, N, N, blocked_time);
+
+            float error = max_error(C_blocked, C_blas);
+
+            std::cout << "\nBlocked tile: "
+                    << tile << " x "
+                    << tile << " x "
+                    << tile << '\n';
+
+            std::cout << "Time: "
+                    << blocked_time << " seconds\n";
+
+            std::cout << "GFLOP/s: "
+                    << blocked_gflops << '\n';
+
+            std::cout << "Correctness: "
+                    << (verify(C_blocked, C_blas) ? "PASS" : "FAIL")
+                    << " | Error: " << error << '\n';
+
+            csv << "blocked_" << tile << ","
+                << N << ","
+                << blocked_time << ","
+                << blocked_gflops << "\n";
+        }
+    
+
 
         std::cout << "\nPerformance:\n";
 
@@ -220,6 +317,7 @@ int main(int argc, char* argv[]) {
 
         csv << "reorder," << N << ","
             << reorder_time << "," << reorder_gflops << "\n";
+        
     }
 
     std::cout << "\nResults saved to results/benchmark.csv\n";
