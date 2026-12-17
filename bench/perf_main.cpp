@@ -2,6 +2,7 @@
 #include <iostream>
 #include <random>
 #include <string>
+#include <stdexcept>
 
 #include "gemm/matrix.hpp"
 #include "gemm/kernels.hpp"
@@ -9,7 +10,8 @@
 int main(int argc, char* argv[]) {
 
     if (argc != 3) {
-        std::cerr << "Usage: gemm_perf <naive|reorder> <size>\n";
+        std::cerr
+            << "Usage: gemm_perf <naive|reorder|packed|simd4x16> <size>\n";
         return 1;
     }
 
@@ -36,15 +38,23 @@ int main(int argc, char* argv[]) {
     auto run = [&]() {
 
         if (kernel == "naive") {
-            gemm_naive(
-                A.data(), B.data(), C.data(),
-                N, N, N
-            );
+            gemm_naive(A.data(), B.data(), C.data(), N, N, N);
         }
         else if (kernel == "reorder") {
-            gemm_reorder(
+            gemm_reorder(A.data(), B.data(), C.data(), N, N, N);
+        }
+        else if (kernel == "packed") {
+            gemm_packed(
                 A.data(), B.data(), C.data(),
-                N, N, N
+                N, N, N,
+                128, 128, 128
+            );
+        }
+        else if (kernel == "simd4x16") {
+            gemm_simd_4x16(
+                A.data(), B.data(), C.data(),
+                N, N, N,
+                128, 128, N
             );
         }
         else {
@@ -60,7 +70,6 @@ int main(int argc, char* argv[]) {
         run();
     }
 
-    // Prevent the result from being unused
     double checksum = 0.0;
 
     for (int i = 0; i < N * N; i++) {

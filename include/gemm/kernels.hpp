@@ -100,3 +100,23 @@ void gemm_simd_4x16(
     int M, int N, int K,
     int BM, int BN, int BK
 );
+
+void gemm_packed_simd_omp(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);
+
+void gemm_shared_packed_omp(
+    const float* A,
+    const float* B,
+    float* C,
+    int M, int N, int K,
+    int BM, int BN, int BK
+);

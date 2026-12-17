@@ -137,6 +137,8 @@ int main(int argc, char* argv[]) {
         gemm::Matrix C_simd_6x16(N, N);
         gemm::Matrix C_packed_omp(N, N);
         gemm::Matrix C_simd_4x16(N, N);
+        gemm::Matrix C_new(N, N);
+        gemm::Matrix C_shared_omp(N, N);
 
         gemm::Matrix C_naive(N, N);
         gemm::Matrix C_reorder(N, N);
@@ -156,6 +158,27 @@ int main(int argc, char* argv[]) {
             0.0f,
             C_blas.data(), N
         );
+
+        // New packed SIMD OpenMP implementation
+        gemm_packed_simd_omp(
+            A.data(),
+            B.data(),
+            C_new.data(),
+            N, N, N,
+            128, 128, 128
+        );
+
+        float new_error = max_error(C_new, C_blas);
+        bool new_ok = verify(C_new, C_blas);
+
+        std::cout << "Packed SIMD OpenMP correctness: "
+                << (new_ok ? "PASS" : "FAIL")
+                << " | Error: " << new_error << '\n';
+
+        if (!new_ok) {
+            std::cerr << "Packed SIMD OpenMP failed!\n";
+            return 1;
+        }
 
         gemm_naive(
             A.data(), B.data(), C_naive.data(),
@@ -182,6 +205,16 @@ int main(int argc, char* argv[]) {
             N, N, N,
             128, 128, 128
         );
+
+        gemm_shared_packed_omp(
+            A.data(), B.data(), C_shared_omp.data(),
+            N, N, N,
+            128, 128, 128
+        );
+
+        std::cout << "Shared packed OpenMP correctness: "
+                << (verify(C_shared_omp, C_blas) ? "PASS" : "FAIL")
+                << '\n';
 
         float naive_error = max_error(C_naive, C_blas);
         float reorder_error = max_error(C_reorder, C_blas);
@@ -339,9 +372,44 @@ int main(int argc, char* argv[]) {
                 B.data(),
                 C_simd_4x16.data(),
                 N, N, N,
+                128, 128, N
+            );
+        });
+
+        double new_kernel_time = benchmark([&]() {
+            gemm_packed_simd_omp(
+                A.data(),
+                B.data(),
+                C_new.data(),
+                N, N, N,
                 128, 128, 128
             );
         });
+
+        // Benchmark shared packed OpenMP
+        double shared_omp_time = benchmark([&]() {
+            gemm_shared_packed_omp(
+                A.data(),
+                B.data(),
+                C_shared_omp.data(),
+                N, N, N,
+                128, 128, 128
+            );
+        });
+
+        double shared_omp_gflops =
+            calculate_gflops(N, N, N, shared_omp_time);
+
+        std::cout << "Shared Packed OpenMP: "
+                << shared_omp_time << " seconds | "
+                << shared_omp_gflops << " GFLOP/s\n";
+
+        double new_kernel_gflops =
+            calculate_gflops(N, N, N, new_kernel_time);
+
+        std::cout << "Packed SIMD OpenMP: "
+                << new_kernel_time << " seconds | "
+                << new_kernel_gflops << " GFLOP/s\n";
 
         std::cout << "\nPacked GEMM breakdown:\n";
 

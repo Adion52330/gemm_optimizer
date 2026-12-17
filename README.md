@@ -422,3 +422,31 @@ The inspected inner loop showed the accumulators remaining in registers, with no
 Studied AVX2/FMA, register blocking, microkernel design, and assembly inspection. Implemented and validated an experimental 4x16 microkernel.
 
 The next objective is to retain output accumulators in registers across multiple K panels and measure whether this improves performance.
+
+## Final Conclusions
+
+This project explored the performance characteristics of CPU-based General Matrix Multiplication (GEMM) through progressively more advanced optimization techniques.
+
+The experiments led to several important observations:
+
+1. **Memory locality is critical:** Loop reordering, cache blocking, and matrix packing significantly improved performance by reducing inefficient memory access patterns.
+
+2. **Data movement matters:** Optimizing how data is stored and accessed can produce substantial performance improvements without changing the underlying mathematical operation.
+
+3. **SIMD is not automatically faster:** Handwritten AVX2/FMA implementations did not outperform the packed implementation in the tested configurations. Efficient SIMD optimization requires careful consideration of register utilization, memory access patterns, instruction scheduling, and compiler behavior.
+
+4. **Parallelism has diminishing returns:** OpenMP improved throughput, but scaling was not perfectly linear. CPU topology, thread placement, scheduling, and shared hardware resources influence parallel performance.
+
+5. **Hardware awareness matters:** Understanding cache hierarchies, cache coherence, CPU topology, memory bandwidth, and assembly provides valuable insight into application performance.
+
+6. **Measurement is essential:** Performance optimization should be guided by reproducible benchmarks and profiling rather than assumptions about which implementation should be faster.
+
+### Limitations and Future Work
+
+The experiments were conducted on a single CPU platform with a limited set of matrix sizes and configurations. Benchmark results may vary with CPU architecture, compiler, system load, and memory configuration.
+
+Potential future improvements include more extensive microkernel optimization, improved parallel packing strategies, CPU-specific kernel dispatch, and comparisons against highly optimized BLAS implementations.
+
+### Final Takeaway
+
+The central lesson of this project is that high-performance computing is not simply about executing more instructions per second. It is about minimizing unnecessary data movement, exploiting hardware efficiently, and understanding the interaction between algorithms, compilers, and processor architecture.
