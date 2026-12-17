@@ -143,17 +143,25 @@ void gemm_packed_simd_omp(
                     }
                 }
 
-                // Scalar fallback for incomplete tiles.
-                for (int i = 0; i < cur_BM; ++i) {
+                // Scalar remainder: rows not covered by a complete 4-row SIMD tile.
+                // These rows need all columns, including the columns covered by SIMD
+                // for the preceding rows.
+                for (int i = full_rows; i < cur_BM; ++i) {
                     for (int k = 0; k < cur_BK; ++k) {
-
-                        float aik = packed_A[i * BK + k];
-
+                        const float aik = packed_A[i * BK + k];
                         for (int j = 0; j < cur_BN; ++j) {
+                            C[(ii + i) * N + jj + j] +=
+                                aik * packed_B[k * BN + j];
+                        }
+                    }
+                }
 
-                            if (i < full_rows && j < full_cols)
-                                continue;
-
+                // Scalar remainder: columns not covered by a complete 16-column
+                // SIMD tile, but only for rows already handled by the SIMD kernel.
+                for (int i = 0; i < full_rows; ++i) {
+                    for (int k = 0; k < cur_BK; ++k) {
+                        const float aik = packed_A[i * BK + k];
+                        for (int j = full_cols; j < cur_BN; ++j) {
                             C[(ii + i) * N + jj + j] +=
                                 aik * packed_B[k * BN + j];
                         }

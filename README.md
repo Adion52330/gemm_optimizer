@@ -450,3 +450,47 @@ Potential future improvements include more extensive microkernel optimization, i
 ### Final Takeaway
 
 The central lesson of this project is that high-performance computing is not simply about executing more instructions per second. It is about minimizing unnecessary data movement, exploiting hardware efficiently, and understanding the interaction between algorithms, compilers, and processor architecture.
+
+## Final Benchmark Results
+
+### 1024×1024 Matrix Multiplication
+
+| Implementation         | Time (seconds) | GFLOP/s |
+|------------------------|---------------:|--------:|
+| Naive                  |        2.36712 |   0.907 |
+| Loop Reordered         |        0.07728 |   27.79 |
+| Blocked (128)          |        0.09420 |   22.80 |
+| Packed                 |        0.05836 |   36.80 |
+| SIMD 6×16              |        0.49692 |    4.32 |
+| SIMD 4×16              |        0.48886 |    4.39 |
+| SIMD                   |        0.40052 |    5.36 |
+| Shared Packed OpenMP   |        0.02932 |   73.23 |
+| **Packed SIMD OpenMP** |    **0.00658** | **326.35** |
+
+*Results are from an individual benchmark run and should be interpreted as observed measurements, not guaranteed performance. Execution times can vary with system load, thread configuration, compiler settings, and CPU operating conditions.*
+
+### Performance Improvement
+
+The final Packed SIMD OpenMP implementation achieved approximately:
+
+- **4.46× throughput** compared with Shared Packed OpenMP.
+- **8.87× throughput** compared with the standalone Packed implementation.
+- **360× throughput** compared with naive GEMM.
+
+The final implementation achieved approximately **326.35 GFLOP/s** for the tested 1024×1024 workload.
+
+### Numerical Correctness
+
+Implementations were validated against OpenBLAS using floating-point error tolerances.
+
+The final benchmark reported successful correctness checks for:
+
+- Naive GEMM.
+- Loop-reordered GEMM.
+- Blocked GEMM.
+- Packed GEMM.
+- SIMD kernels.
+- Packed OpenMP.
+- Packed SIMD OpenMP.
+
+Floating-point implementations can produce slightly different results because of differences in operation ordering and fused multiply-add behavior.
