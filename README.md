@@ -190,3 +190,126 @@ All reported OpenMP runs passed the numerical correctness check against OpenBLAS
 ### Day 4 Outcome
 
 Implemented and benchmarked a parallel packed GEMM kernel with OpenMP. Learned how to distribute independent output work safely, manage thread-private scratch memory, and interpret speedup and parallel efficiency. Further repeated benchmarking and investigation of CPU topology, thread affinity, cache contention, and memory bandwidth remain for the next stage.
+
+## Day 5 - CPU Topology, False Sharing, and Memory Performance
+
+Investigated how CPU organization, thread placement, cache coherence, and memory bandwidth influence parallel performance.
+
+### 1. CPU topology
+
+Inspected the Linux CPU topology using:
+
+```bash
+lscpu
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+```
+
+The reported topology contained:
+- 18 online logical CPUs.
+- 14 distinct physical core identifiers.
+- Four physical cores with two logical CPUs each, and ten cores with one logical CPU each.
+
+This demonstrated that logical CPU count is not necessarily equal to physical core count. Logical CPUs sharing a physical core may also share execution resources, so they should not automatically be treated as independent full-performance cores.
+
+### 2. CPU affinity
+
+Used `taskset` to restrict the CPUs on which a process can run:
+
+```bash
+taskset -cp $$
+```
+
+Compared the packed OpenMP GEMM using two CPU sets, with four OpenMP threads:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 \
+taskset -c 8-11 ./build/gemm_bench 1024
+
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 \
+taskset -c 0-3 ./build/gemm_bench 1024
+```
+
+Observed results:
+
+| Allowed CPUs | Packed OpenMP time | Throughput |
+|---|---:|---:|
+| 8-11 | 0.03321 s | 64.66 GFLOP/s |
+| 0-3 | 0.03149 s | 68.20 GFLOP/s |
+
+Both runs passed correctness. The difference was small and the full benchmark showed substantial run-to-run variation. These two measurements are not enough to conclude that one CPU placement is inherently better. Repeated controlled measurements are needed.
+
+### 3. False sharing
+
+Created a multithreaded counter experiment in `experiments/false_sharing.cpp`.
+
+- The unpadded structure stored two adjacent 64-bit counters.
+- The padded structure used `alignas(64)` on each counter to place them on separate 64-byte boundaries.
+- Two threads independently incremented the two counters.
+
+Observed structure sizes:
+
+| Structure | Size |
+|---|---:|
+| Unpadded | 16 bytes |
+| Padded | 128 bytes |
+
+Observed timings:
+
+| Run | Unpadded | Padded | Observed speedup |
+|---|---:|---:|---:|
+| 1 | 0.000192535 s | 0.000157774 s | 1.22× |
+| 2 | 0.000162854 s | 0.000073316 s | 2.22× |
+| 3 | 0.000106970 s | 0.000091230 s | 1.17× |
+
+Padding was faster in all three observed runs, although the benchmark was extremely short and timings varied. The results are illustrative rather than a reliable estimate of the benefit on larger workloads.
+
+**Concept learned:** False sharing occurs when independent variables modified by different threads occupy the same cache line. Cache-coherence traffic can then cause unnecessary contention even though the threads are not accessing the same variable. Padding can help separate frequently modified data, at the cost of additional memory usage.
+
+### 4. Memory bandwidth
+
+Implemented a sequential array-read benchmark in `experiments/memory_bandwidth.cpp`.
+
+- Allocated an array of 268,435,456 64-bit integers (2 GiB).
+- Read every element sequentially and accumulated a checksum.
+- Measured elapsed time and calculated bytes read per second.
+
+Observed result:
+
+| Data read | Time | Read bandwidth |
+|---:|---:|---:|
+| 2 GiB | 0.165594 s | 12.9683 GB/s |
+
+This is a single-thread sequential-read measurement, not the maximum memory bandwidth of the system. The result depends on the access pattern, cache state, memory configuration, and system load.
+
+### 5. Arithmetic intensity and bottlenecks
+
+Learned that arithmetic intensity measures the amount of computation performed per byte transferred:
+
+\[
+AI = \frac{\text{Floating-point operations}}{\text{Bytes transferred}}
+\]
+
+A compute-bound workload is limited primarily by arithmetic throughput, while a memory-bound workload is limited by data movement.
+
+GEMM optimizations such as cache blocking and packing improve data reuse. They aim to perform more arithmetic on data already brought into faster levels of the memory hierarchy, increasing arithmetic intensity and reducing avoidable memory traffic.
+
+### 6. Amdahl's law
+
+Studied the theoretical limit on parallel speedup:
+
+\[
+S(N) = \frac{1}{f + \frac{1-f}{N}}
+\]
+
+where:
+- \(S(N)\) is the speedup with \(N\) processors.
+- \(f\) is the sequential fraction of execution.
+- \(1-f\) is the parallelizable fraction.
+
+Amdahl's law explains why adding more threads eventually provides diminishing returns: the sequential portion cannot be accelerated simply by adding processors.
+
+It also reinforces the importance of optimizing the actual bottleneck. If computation becomes much faster but memory-transfer time remains unchanged, total program speedup is limited by the time spent moving data.
+
+### Day 5 Outcome
+
+Explored CPU topology and affinity, demonstrated the potential impact of false sharing, measured sequential memory-read bandwidth, and studied arithmetic intensity and Amdahl's law. These experiments connected low-level hardware behavior to the performance limits observed in multithreaded GEMM.
