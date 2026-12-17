@@ -17,6 +17,7 @@ add_executable(gemm_bench
     src/04_packed.cpp
     src/05_simd.cpp
     src/06_packed_omp.cpp
+    src/07_simd_4x16.cpp
 )
 
 target_include_directories(gemm_bench
@@ -76,6 +77,7 @@ src/03_blocked.cpp
 src/04_packed.cpp
 src/05_simd.cpp
 src/06_packed_omp.cpp
+src/07_simd_4x16.cpp
 )
 
 target_include_directories(gemm_perf PRIVATE include)

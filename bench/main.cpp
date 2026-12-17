@@ -136,6 +136,7 @@ int main(int argc, char* argv[]) {
         gemm::Matrix C_simd(N, N);
         gemm::Matrix C_simd_6x16(N, N);
         gemm::Matrix C_packed_omp(N, N);
+        gemm::Matrix C_simd_4x16(N, N);
 
         gemm::Matrix C_naive(N, N);
         gemm::Matrix C_reorder(N, N);
@@ -186,6 +187,26 @@ int main(int argc, char* argv[]) {
         float reorder_error = max_error(C_reorder, C_blas);
         float blocked_error = max_error(C_blocked, C_blas);
         float packed_error = max_error(C_packed, C_blas);
+        gemm_simd_4x16(
+            A.data(),
+            B.data(),
+            C_simd_4x16.data(),
+            N, N, N,
+            128, 128, 128
+        );
+
+        float simd_4x16_error = max_error(C_simd_4x16, C_blas);
+
+        bool simd_4x16_ok = verify(C_simd_4x16, C_blas);
+
+        std::cout << "SIMD 4x16 correctness: "
+                << (simd_4x16_ok ? "PASS" : "FAIL")
+                << " | Error: " << simd_4x16_error << '\n';
+
+        if (!simd_4x16_ok) {
+            std::cerr << "SIMD 4x16 correctness failure!\n";
+            return 1;
+        }
         double packed_omp_time = benchmark([&]() {
         gemm_packed_omp(
             A.data(),
@@ -312,6 +333,16 @@ int main(int argc, char* argv[]) {
             &timings
         );
 
+        double simd_4x16_time = benchmark([&]() {
+            gemm_simd_4x16(
+                A.data(),
+                B.data(),
+                C_simd_4x16.data(),
+                N, N, N,
+                128, 128, 128
+            );
+        });
+
         std::cout << "\nPacked GEMM breakdown:\n";
 
         std::cout << "A packing: "
@@ -356,6 +387,13 @@ int main(int argc, char* argv[]) {
 
         double simd_gflops =
             calculate_gflops(N, N, N, simd_time);
+
+        double simd_4x16_gflops =
+            calculate_gflops(N, N, N, simd_4x16_time);
+
+            std::cout << "SIMD 4x16: "
+          << simd_4x16_time << " seconds | "
+          << simd_4x16_gflops << " GFLOP/s\n";
 
         std::cout << "SIMD: "
                 << simd_time << " seconds | "
@@ -440,6 +478,10 @@ int main(int argc, char* argv[]) {
         csv << "simd_4x8," << N << ","
             << simd_time << ","
             << simd_gflops << "\n";
+
+        csv << "simd_4x16," << N << ","
+    << simd_4x16_time << ","
+    << simd_4x16_gflops << "\n";
         
     }
 

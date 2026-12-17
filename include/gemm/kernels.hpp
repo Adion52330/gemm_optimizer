@@ -92,3 +92,11 @@ void gemm_packed_omp(
     int BN,
     int BK
 );
+
+void gemm_simd_4x16(
+    const float* A,
+    const float* B,
+    float* C,
+    int M, int N, int K,
+    int BM, int BN, int BK
+);
