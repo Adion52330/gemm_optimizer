@@ -133,4 +133,60 @@ Selected results from the 1024 × 1024 benchmark:
 ### Day 3 Outcome
 Completed SIMD experimentation, implemented register-blocked microkernels, compared manual SIMD against compiler-generated vectorization, and analyzed GEMM performance using benchmarks.
 
-**Next: Day 4 — OpenMP and Multithreaded GEMM.**
+## Day 4 - Multithreading with OpenMP
+
+Extended the packed GEMM implementation with shared-memory parallelism using OpenMP.
+
+### Concepts Learned
+
+**1. OpenMP parallel regions**
+- Used `#pragma omp parallel` to create a team of worker threads.
+- Inspected thread IDs and team size with `omp_get_thread_num()` and `omp_get_num_threads()`.
+- Controlled the number of threads using the `OMP_NUM_THREADS` environment variable.
+
+**2. Safe loop parallelization**
+- Parallelized the outer output-row-tile loop (`ii`) using `#pragma omp parallel for schedule(static)`.
+- Assigned distinct output-row tiles to different threads, so threads do not write to the same elements of C.
+- Kept the reduction dimension (`kk`) sequential within each assigned output tile. Parallelizing it directly would require a reduction strategy or separate partial outputs.
+
+**3. Thread-private packing buffers**
+- Kept each thread's packed A and B buffers private to its work.
+- Initialized the output matrix before entering the parallel region.
+- Avoided shared mutable scratch buffers and unnecessary synchronization in the compute loop.
+
+### Implementation
+
+- `src/06_packed_omp.cpp`
+  - OpenMP-parallel packed GEMM.
+  - Static scheduling over output-row tiles.
+  - Thread-local packing buffers.
+
+### Benchmarking
+
+Measured a 1024 × 1024 FP32 matrix multiplication with different OpenMP thread counts. The benchmark used `OPENBLAS_NUM_THREADS=1` to avoid OpenBLAS competing with the OpenMP kernel.
+
+| OpenMP threads | Execution time (s) | GFLOP/s | Speedup vs. 1 thread |
+|---:|---:|---:|---:|
+| 1 | 0.07057 | 30.43 | 1.00× |
+| 2 | 0.04145 | 51.81 | 1.70× |
+| 4 | 0.03256 | 65.96 | 2.17× |
+| 6 | 0.03461 | 62.05 | 2.04× |
+| 8 | 0.01918 | 111.94 | 3.68× |
+| 12 | 0.01833 | 117.17 | 3.85× |
+
+All reported OpenMP runs passed the numerical correctness check against OpenBLAS.
+
+*Note: These are individual observed runs, not a controlled statistical study. The unusually large change between 6 and 8 threads should be re-tested with repeated measurements before drawing conclusions about CPU scaling.*
+
+### Key Observations
+
+- Parallelizing independent output tiles avoids write races without atomics.
+- Thread-private packing buffers are necessary when multiple threads pack data concurrently.
+- Throughput improved from 30.43 GFLOP/s with one thread to 117.17 GFLOP/s with twelve threads in the observed runs.
+- Scaling is not perfectly monotonic: the six-thread run was slower than the four-thread run.
+- The current row-tile decomposition limits available parallel work to the number of output-row tiles. More threads cannot help once there are fewer tasks than threads.
+- Packing B independently for separate row tiles can duplicate work; this is a possible optimization target.
+
+### Day 4 Outcome
+
+Implemented and benchmarked a parallel packed GEMM kernel with OpenMP. Learned how to distribute independent output work safely, manage thread-private scratch memory, and interpret speedup and parallel efficiency. Further repeated benchmarking and investigation of CPU topology, thread affinity, cache contention, and memory bandwidth remain for the next stage.

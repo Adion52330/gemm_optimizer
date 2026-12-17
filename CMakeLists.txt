@@ -16,6 +16,7 @@ add_executable(gemm_bench
     src/03_blocked.cpp
     src/04_packed.cpp
     src/05_simd.cpp
+    src/06_packed_omp.cpp
 )
 
 target_include_directories(gemm_bench
@@ -36,59 +37,61 @@ target_compile_options(gemm_bench PRIVATE
     -O3
     -mavx2
     -mfma
-    -march=native
-    -fopt-info-vec-optimized
-    -fopt-info-vec-missed
 )
 
+
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    target_compile_options(gemm_bench PRIVATE
-        -O3
-        -DNDEBUG
-    )
+target_compile_options(gemm_bench PRIVATE
+-O3
+-DNDEBUG
+)
 endif()
 
 find_path(OPENBLAS_INCLUDE_DIR
-    NAMES cblas.h
-    PATH_SUFFIXES openblas
+NAMES cblas.h
+PATH_SUFFIXES openblas
 )
 
 find_library(OPENBLAS_LIBRARY
-    NAMES openblas
+NAMES openblas
 )
 
 if(NOT OPENBLAS_INCLUDE_DIR OR NOT OPENBLAS_LIBRARY)
-    message(FATAL_ERROR "OpenBLAS not found")
+message(FATAL_ERROR "OpenBLAS not found")
 endif()
 
 target_include_directories(gemm_bench PRIVATE
-    ${OPENBLAS_INCLUDE_DIR}
+${OPENBLAS_INCLUDE_DIR}
 )
 
 target_link_libraries(gemm_bench PRIVATE
-    ${OPENBLAS_LIBRARY}
+${OPENBLAS_LIBRARY}
 )
 
 add_executable(gemm_perf
-    bench/perf_main.cpp
-    src/01_naive.cpp
-    src/02_reorder.cpp
-    src/03_blocked.cpp
-    src/04_packed.cpp
-    src/05_simd.cpp
+bench/perf_main.cpp
+src/01_naive.cpp
+src/02_reorder.cpp
+src/03_blocked.cpp
+src/04_packed.cpp
+src/05_simd.cpp
+src/06_packed_omp.cpp
 )
 
 target_include_directories(gemm_perf PRIVATE include)
 
 target_compile_options(gemm_perf PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-    -O3
-    -mavx2
-    -mfma
+-Wall
+-Wextra
+-Wpedantic
+-O3
+-mavx2
+-mfma
 )
 
+target_link_libraries(gemm_perf PRIVATE
+    OpenMP::OpenMP_CXX
+)
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
     target_compile_options(gemm_perf PRIVATE -O3 -DNDEBUG)
 endif()

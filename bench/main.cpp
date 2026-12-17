@@ -135,6 +135,7 @@ int main(int argc, char* argv[]) {
         gemm::Matrix C_packed(N, N);
         gemm::Matrix C_simd(N, N);
         gemm::Matrix C_simd_6x16(N, N);
+        gemm::Matrix C_packed_omp(N, N);
 
         gemm::Matrix C_naive(N, N);
         gemm::Matrix C_reorder(N, N);
@@ -185,6 +186,27 @@ int main(int argc, char* argv[]) {
         float reorder_error = max_error(C_reorder, C_blas);
         float blocked_error = max_error(C_blocked, C_blas);
         float packed_error = max_error(C_packed, C_blas);
+        double packed_omp_time = benchmark([&]() {
+        gemm_packed_omp(
+            A.data(),
+            B.data(),
+            C_packed_omp.data(),
+            N, N, N,
+            128, 128, 128
+        );
+    });
+
+    double packed_omp_gflops =
+        calculate_gflops(N, N, N, packed_omp_time);
+
+    std::cout << "Packed OpenMP: "
+            << packed_omp_time << " seconds | "
+            << packed_omp_gflops << " GFLOP/s\n";
+
+    bool omp_ok = verify(C_packed_omp, C_blas);
+
+    std::cout << "Packed OpenMP correctness: "
+            << (omp_ok ? "PASS" : "FAIL") << '\n';
         gemm_simd_6x16(
             A.data(),
             B.data(),

@@ -80,3 +80,15 @@ void gemm_packed_profiled(
     int BM, int BN, int BK,
     GemmPackedTimings* timings
 );
+
+void gemm_packed_omp(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);
