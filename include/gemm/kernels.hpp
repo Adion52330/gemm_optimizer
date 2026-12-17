@@ -41,3 +41,42 @@ void gemm_packed(
     int BN,
     int BK
 );
+
+void gemm_simd(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);
+
+void gemm_simd_6x16(
+    const float* A,
+    const float* B,
+    float* C,
+    int M,
+    int N,
+    int K,
+    int BM,
+    int BN,
+    int BK
+);
+
+struct GemmPackedTimings {
+    double pack_A = 0.0;
+    double pack_B = 0.0;
+    double compute = 0.0;
+};
+
+void gemm_packed_profiled(
+    const float* A,
+    const float* B,
+    float* C,
+    int M, int N, int K,
+    int BM, int BN, int BK,
+    GemmPackedTimings* timings
+);

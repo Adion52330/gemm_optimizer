@@ -15,16 +15,30 @@ add_executable(gemm_bench
     src/02_reorder.cpp
     src/03_blocked.cpp
     src/04_packed.cpp
+    src/05_simd.cpp
 )
 
 target_include_directories(gemm_bench
     PRIVATE include
 )
 
+find_package(OpenMP REQUIRED)
+
+target_link_libraries(gemm_bench PRIVATE
+    ${OPENBLAS_LIBRARY}
+    OpenMP::OpenMP_CXX
+)
+
 target_compile_options(gemm_bench PRIVATE
     -Wall
     -Wextra
     -Wpedantic
+    -O3
+    -mavx2
+    -mfma
+    -march=native
+    -fopt-info-vec-optimized
+    -fopt-info-vec-missed
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -61,6 +75,7 @@ add_executable(gemm_perf
     src/02_reorder.cpp
     src/03_blocked.cpp
     src/04_packed.cpp
+    src/05_simd.cpp
 )
 
 target_include_directories(gemm_perf PRIVATE include)
@@ -69,6 +84,9 @@ target_compile_options(gemm_perf PRIVATE
     -Wall
     -Wextra
     -Wpedantic
+    -O3
+    -mavx2
+    -mfma
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
