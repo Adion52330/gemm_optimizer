@@ -397,6 +397,27 @@ int main(int argc, char* argv[]) {
             );
         });
 
+        double blas_time = benchmark([&]() {
+            cblas_sgemm(
+                CblasRowMajor,
+                CblasNoTrans,
+                CblasNoTrans,
+                N, N, N,
+                1.0f,
+                A.data(), N,
+                B.data(), N,
+                0.0f,
+                C_blas.data(), N
+            );
+        });
+
+        double blas_gflops =
+            calculate_gflops(N, N, N, blas_time);
+
+        std::cout << "CBLAS: "
+                << blas_time << " seconds | "
+                << blas_gflops << " GFLOP/s\n";
+
         double shared_omp_gflops =
             calculate_gflops(N, N, N, shared_omp_time);
 
