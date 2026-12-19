@@ -494,3 +494,8 @@ The final benchmark reported successful correctness checks for:
 - Packed SIMD OpenMP.
 
 Floating-point implementations can produce slightly different results because of differences in operation ordering and fused multiply-add behavior.
+
+The Packed SIMD OpenMP is somehow is faster than openblas's benchmark 
+![alt text](image.png)
+
+One of the reasons I can think of is that my program was using more threads than cblas!
